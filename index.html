@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CBI Job Search Toolkit — Career Bureau of Investigations</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#080808;--gold:#C9A84C;--gold-light:#E8C97A;
+  --gold-dim:rgba(201,168,76,0.13);--gold-med:rgba(201,168,76,0.26);
+  --surface:#111111;--surface2:#181818;--surface3:#202020;
+  --border:rgba(201,168,76,0.18);--border-hover:rgba(201,168,76,0.5);
+  --text:#F0EAD6;--text-muted:#8A7E64;--text-dim:#4a4030;
+  --radius:10px;--radius-sm:6px;
+}
+body{background:var(--black);color:var(--text);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+
+.masthead{background:#0a0a0a;border-bottom:1px solid var(--border);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.monogram{width:48px;height:48px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.monogram span{color:var(--black);font-family:Georgia,serif;font-size:17px;font-weight:bold;letter-spacing:1px}
+.mh-name{font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
+.mh-title{font-size:20px;color:var(--text);font-weight:normal}
+.mh-tag{font-size:11px;color:var(--text-muted);font-style:italic;margin-top:1px}
+
+.main{max-width:780px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.eyebrow{font-family:Arial,sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.step-label{font-family:Arial,sans-serif;font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.section-hint{font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted);margin-bottom:14px;font-style:italic;line-height:1.6}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.35rem;margin-bottom:1.5rem}
+
+.input-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+@media(max-width:580px){.input-grid-3{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted)}
+.field input{background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 13px;color:var(--text);font-size:14px;font-family:Georgia,serif;outline:none;transition:border-color .2s;width:100%}
+.field input:focus{border-color:var(--gold)}
+.field input::placeholder{color:var(--text-dim)}
+
+/* CLUSTER BUTTONS */
+.cluster-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:520px){.cluster-grid{grid-template-columns:repeat(2,1fr)}}
+.cluster-btn{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--text-dim);border-radius:var(--radius);padding:1rem 1rem .9rem;cursor:pointer;text-align:left;transition:all .18s;position:relative}
+.cluster-btn:hover{border-color:var(--border-hover);border-left-color:var(--gold);background:var(--surface2)}
+.cluster-btn.active{border-color:var(--gold);border-left-color:var(--gold);background:var(--gold-dim)}
+.cluster-btn.active .cb-name{color:var(--gold-light)}
+.cluster-btn.active .cb-active-bar{opacity:1}
+.cb-active-bar{position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:0;transition:opacity .18s;border-radius:var(--radius) var(--radius) 0 0}
+.cb-name{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:var(--text);letter-spacing:.3px;margin-bottom:4px;transition:color .18s;line-height:1.3}
+.cb-sub{font-family:Arial,sans-serif;font-size:10px;color:var(--text-muted);line-height:1.5}
+.clear-clusters-btn{background:transparent;border:none;font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted);cursor:pointer;padding:0;text-decoration:underline;margin-bottom:1.5rem;display:inline-block}
+.clear-clusters-btn:hover{color:var(--gold)}
+
+/* TIME */
+.time-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.time-btn{background:transparent;border:1px solid var(--border);border-radius:20px;padding:7px 18px;font-size:12px;font-family:Arial,sans-serif;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.time-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.time-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-light);font-weight:bold}
+
+/* PLATFORM GROUPS */
+.platform-group-label{font-family:Arial,sans-serif;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.platform-group-hint{font-family:Arial,sans-serif;font-size:10px;color:var(--text-dim);font-style:italic;margin-bottom:10px;line-height:1.5}
+.platform-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:1.25rem}
+.platform-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem;cursor:pointer;transition:all .18s;position:relative;user-select:none}
+.platform-card:hover:not(.locked){border-color:var(--border-hover);background:var(--surface2)}
+.platform-card.active{border-color:var(--gold);background:var(--gold-dim)}
+.platform-card.active .pc-name{color:var(--gold-light)}
+.platform-card.active .pc-check{opacity:1}
+.pc-check{position:absolute;top:8px;right:8px;width:15px;height:15px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.pc-check svg{width:8px;height:8px}
+.pc-name{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;color:var(--text);margin-bottom:2px;padding-right:18px;transition:color .18s}
+.pc-desc{font-family:Arial,sans-serif;font-size:10px;color:var(--text-muted);line-height:1.4}
+.plat-ctrl-row{display:flex;gap:14px;margin-bottom:8px}
+.plat-ctrl{background:transparent;border:none;font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted);cursor:pointer;padding:0;text-decoration:underline}
+.plat-ctrl:hover{color:var(--gold)}
+
+/* LOCK NOTICE */
+.lock-notice{font-family:Arial,sans-serif;font-size:11px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(201,168,76,0.25);border-radius:var(--radius-sm);padding:8px 13px;margin-bottom:10px;display:none;line-height:1.5}
+.lock-notice.visible{display:block}
+
+/* LAUNCH */
+.launch-wrap{margin:1.75rem 0 1.25rem}
+.launch-btn{background:var(--gold);border:none;border-radius:var(--radius-sm);padding:14px 36px;color:#080808;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.launch-btn:hover:not(:disabled){background:var(--gold-light)}
+.launch-btn.inactive{background:#3a3020;color:#7a6e54;cursor:not-allowed;pointer-events:none}
+.launch-status{font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted);margin-top:10px;min-height:16px;line-height:1.7}
+.status-highlight{color:var(--gold-light)}
+
+.url-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:1.25rem}
+.url-label{font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:9px}
+.url-row{display:flex;gap:8px}
+.url-input{flex:1;background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;color:var(--text);font-size:11px;font-family:monospace;outline:none;min-width:0}
+.copy-btn{background:var(--gold);border:none;border-radius:var(--radius-sm);padding:9px 16px;color:var(--black);font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .15s}
+.copy-btn:hover{background:var(--gold-light)}
+.copy-confirm{font-family:Arial,sans-serif;font-size:11px;color:var(--gold);margin-top:6px;min-height:15px}
+
+.log-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.1rem;min-height:60px;max-height:240px;overflow-y:auto;margin-top:10px}
+.log-empty{font-family:Arial,sans-serif;font-size:12px;color:var(--text-dim);font-style:italic}
+.log-entry{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(201,168,76,0.07);font-family:Arial,sans-serif;font-size:11px}
+.log-entry:last-child{border-bottom:none}
+.log-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:3px}
+.log-body{flex:1;min-width:0}
+.log-client{color:var(--gold-light);font-weight:bold;margin-bottom:2px}
+.log-platforms{color:var(--text);margin-bottom:2px}
+.log-detail{color:var(--text-muted)}
+.log-time{color:var(--text-dim);white-space:nowrap;flex-shrink:0}
+
+.rule{border:none;border-top:1px solid var(--border);margin:1.75rem 0}
+.footer{border-top:1px solid var(--border);padding:1.1rem 1.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.footer-brand{font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase}
+.footer-email{font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted)}
+.footer-tag{font-size:12px;color:var(--gold);font-style:italic}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="monogram"><span>CBI</span></div>
+  <div>
+    <div class="mh-name">Career Bureau of Investigations</div>
+    <div class="mh-title">Job Search Toolkit</div>
+    <div class="mh-tag">We build the case. You close the deal.</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- STEP 1 -->
+  <div class="panel">
+    <div class="step-label">Step 1</div>
+    <div class="eyebrow">Client profile</div>
+    <div class="section-hint">Used for your session log only — does not affect the search.</div>
+    <div class="input-grid-3">
+      <div class="field">
+        <label>Client name</label>
+        <input type="text" id="client-name" placeholder="e.g. Carmen Blake Iverson" />
+      </div>
+      <div class="field">
+        <label>Target title</label>
+        <input type="text" id="client-title" placeholder="e.g. Revenue Cycle Director" />
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="e.g. Atlanta GA or Remote" />
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div style="margin-bottom:1.5rem">
+    <div class="step-label">Step 2</div>
+    <div class="eyebrow">Select search categories</div>
+    <div class="section-hint">Tap one or more. Each category fires all related keywords in the background automatically.</div>
+    <div class="cluster-grid">
+
+      <button class="cluster-btn" id="cluster-denials" onclick="toggleCluster('denials')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Denial Management</div>
+        <div class="cb-sub">Prevention, reduction, resolution, mitigation, trending, clinical denials</div>
+      </button>
+
+      <button class="cluster-btn" id="cluster-appeals" onclick="toggleCluster('appeals')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Appeals Management</div>
+        <div class="cb-sub">Clinical, payer, strategy, optimization, grievance and appeals</div>
+      </button>
+
+      <button class="cluster-btn" id="cluster-revenue" onclick="toggleCluster('revenue')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Revenue Cycle Management</div>
+        <div class="cb-sub">Operations, director, manager, integrity, optimization, RCM, AR</div>
+      </button>
+
+      <button class="cluster-btn" id="cluster-access" onclick="toggleCluster('access')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Access and Authorization</div>
+        <div class="cb-sub">Prior auth, patient access, eligibility, medical necessity, utilization</div>
+      </button>
+
+      <button class="cluster-btn" id="cluster-payer" onclick="toggleCluster('payer')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Payer Strategy</div>
+        <div class="cb-sub">Relations, contracting, underpayment recovery, dispute resolution, claims integrity</div>
+      </button>
+
+      <button class="cluster-btn" id="cluster-coding" onclick="toggleCluster('coding')">
+        <div class="cb-active-bar"></div>
+        <div class="cb-name">Coding and Documentation</div>
+        <div class="cb-sub">ICD-10, CPT, HIM, CDI, DRG validation, coding compliance</div>
+      </button>
+
+    </div>
+    <button class="clear-clusters-btn" onclick="clearAllClusters()">Clear all categories</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div style="margin-bottom:1.5rem">
+    <div class="step-label">Step 3</div>
+    <div class="eyebrow">Posted within</div>
+    <div class="time-row">
+      <button class="time-btn" data-days="1" onclick="setTime(this)">24 hours</button>
+      <button class="time-btn" data-days="2" onclick="setTime(this)">48 hours</button>
+      <button class="time-btn" data-days="3" onclick="setTime(this)">3 days</button>
+      <button class="time-btn" data-days="5" onclick="setTime(this)">5 days</button>
+      <button class="time-btn active" data-days="7" onclick="setTime(this)">7 days</button>
+      <button class="time-btn" data-days="14" onclick="setTime(this)">14 days</button>
+      <button class="time-btn" data-days="30" onclick="setTime(this)">30 days</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div style="margin-bottom:1.5rem">
+    <div class="step-label">Step 4</div>
+    <div class="eyebrow">Select platforms</div>
+    <div class="section-hint">One platform at a time only. Tap to select, tap again to deselect. Run your search, then come back and select another.</div>
+
+    <div class="platform-group-label">Primary Job Boards</div>
+    <div class="platform-row">
+
+      <div class="platform-card" data-platform="linkedin" data-group="direct" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">LinkedIn Jobs</div>
+        <div class="pc-desc">Largest reach. Native date filter.</div>
+      </div>
+
+      <div class="platform-card" data-platform="indeed" data-group="direct" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">Indeed</div>
+        <div class="pc-desc">Aggregates most ATS boards. Native date filter.</div>
+      </div>
+
+    </div>
+
+    <div class="platform-group-label" style="margin-top:1.1rem">ATS and Employer Career Sites</div>
+    <div class="platform-row">
+
+      <div class="platform-card" data-platform="workday" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">Workday</div>
+        <div class="pc-desc">Large health systems and Fortune 500.</div>
+      </div>
+
+      <div class="platform-card" data-platform="icims" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">iCIMS</div>
+        <div class="pc-desc">Hospitals, staffing, mid-market healthcare.</div>
+      </div>
+
+      <div class="platform-card" data-platform="taleo" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">Taleo / Oracle</div>
+        <div class="pc-desc">Large enterprise and government employers.</div>
+      </div>
+
+      <div class="platform-card" data-platform="successfactors" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">SAP SuccessFactors</div>
+        <div class="pc-desc">Enterprise health systems on SAP.</div>
+      </div>
+
+      <div class="platform-card" data-platform="greenhouse" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">Greenhouse</div>
+        <div class="pc-desc">Tech-forward and growth-stage healthcare.</div>
+      </div>
+
+      <div class="platform-card" data-platform="lever" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">Lever</div>
+        <div class="pc-desc">Mid-market and healthcare startups.</div>
+      </div>
+
+      <div class="platform-card" data-platform="ukg" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">UKG / Kronos</div>
+        <div class="pc-desc">Hospitals and elder-care facilities.</div>
+      </div>
+
+      <div class="platform-card" data-platform="smartrecruiters" data-group="ats" onclick="togglePlatform(this)">
+        <div class="pc-check"><svg viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="#080808" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="pc-name">SmartRecruiters</div>
+        <div class="pc-desc">Home health, rehab, outpatient, staffing.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LAUNCH -->
+  <div class="launch-wrap">
+    <button class="launch-btn" id="launch-btn" onclick="launchSearch()">Launch search</button>
+    <div class="launch-status" id="launch-status">Select a category and at least one platform to begin.</div>
+  </div>
+
+  <hr class="rule" />
+
+  <div class="url-panel">
+    <div class="url-label">Last generated URL</div>
+    <div class="url-row">
+      <input type="text" id="url-box" class="url-input" readonly placeholder="Launch a search to generate a link..." />
+      <button class="copy-btn" onclick="copyURL()">Copy</button>
+    </div>
+    <div class="copy-confirm" id="copy-confirm"></div>
+  </div>
+
+  <div>
+    <div class="eyebrow">Search log — this session</div>
+    <div class="log-box" id="log-box">
+      <div class="log-empty" id="log-empty">No searches launched yet.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">Career Bureau of Investigations LLC</div>
+  <div class="footer-email">openyourcbicase@gmail.com</div>
+  <div class="footer-tag">We build the case. You close the deal.</div>
+</footer>
+
+<script>
+/* ── KEYWORD MAP ── */
+var clusterKeywords = {
+  denials:  ['denial management','denials management','denial prevention','denial reduction','denial resolution','denial mitigation','denial trending','clinical denials','denial specialist','denials and appeals'],
+  appeals:  ['appeals management','appeals specialist','appeals coordinator','clinical appeals','payer appeals','appeals strategy','appeals optimization','grievance and appeals','appeal submissions'],
+  revenue:  ['revenue cycle management','revenue cycle operations','revenue cycle director','revenue cycle manager','revenue integrity','revenue cycle optimization','RCM','accounts receivable','AR management','charge capture'],
+  access:   ['prior authorization','patient access','eligibility verification','insurance verification','medical necessity','utilization management','pre-authorization'],
+  payer:    ['payer relations','payer contracting','payer strategy','underpayment recovery','payer dispute resolution','claims integrity','clean claims','payer negotiations'],
+  coding:   ['medical coding','ICD-10','CPT coding','HIM','health information management','clinical documentation improvement','CDI','coding compliance','DRG validation']
+};
+
+var platformLabels = {
+  linkedin:'LinkedIn',indeed:'Indeed',workday:'Workday',icims:'iCIMS',
+  taleo:'Taleo/Oracle',successfactors:'SuccessFactors',greenhouse:'Greenhouse',
+  lever:'Lever',ukg:'UKG/Kronos',smartrecruiters:'SmartRecruiters'
+};
+
+var siteMap = {
+  workday:'myworkdayjobs.com', icims:'icims.com', taleo:'taleo.net',
+  successfactors:'successfactors.com', greenhouse:'boards.greenhouse.io',
+  lever:'jobs.lever.co', ukg:'apply.ukg.com', smartrecruiters:'jobs.smartrecruiters.com'
+};
+
+var selectedDays = 7;
+var activeClusters = {};
+
+/* ── CLUSTERS ── */
+function toggleCluster(id) {
+  activeClusters[id] = !activeClusters[id];
+  var btn = document.getElementById('cluster-' + id);
+  activeClusters[id] ? btn.classList.add('active') : btn.classList.remove('active');
+  updateLaunchStatus();
+}
+function clearAllClusters() {
+  Object.keys(activeClusters).forEach(function(k){ activeClusters[k] = false; });
+  document.querySelectorAll('.cluster-btn').forEach(function(b){ b.classList.remove('active'); });
+  updateLaunchStatus();
+}
+function getActiveKeywords() {
+  var kws = [];
+  Object.keys(activeClusters).forEach(function(c){
+    if (activeClusters[c]) clusterKeywords[c].forEach(function(kw){ kws.push(kw); });
+  });
+  return kws;
+}
+function getActiveClusters() {
+  return Object.keys(activeClusters).filter(function(c){ return activeClusters[c]; });
+}
+
+/* ── TIME ── */
+function setTime(btn) {
+  document.querySelectorAll('.time-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  selectedDays = parseInt(btn.getAttribute('data-days'));
+  updateLaunchStatus();
+}
+
+/* ── PLATFORM — single select ── */
+function togglePlatform(card) {
+  var isActive = card.classList.contains('active');
+  document.querySelectorAll('.platform-card').forEach(function(c){ c.classList.remove('active'); });
+  if (!isActive) card.classList.add('active');
+  updateLaunchStatus();
+}
+
+function getSelectedPlatforms() {
+  var s = [];
+  document.querySelectorAll('.platform-card.active').forEach(function(c){ s.push(c.getAttribute('data-platform')); });
+  return s;
+}
+
+/* ── STATUS ── */
+function updateLaunchStatus() {
+  var clusters = getActiveClusters();
+  var platforms = getSelectedPlatforms();
+  var btn = document.getElementById('launch-btn');
+  var status = document.getElementById('launch-status');
+  var dayLabel = selectedDays === 1 ? '24 hours' : selectedDays + ' days';
+
+  if (clusters.length === 0 && platforms.length === 0) {
+    status.textContent = 'Select a category and at least one platform to begin.';
+    btn.classList.add('inactive'); return;
+  }
+  if (clusters.length === 0) {
+    status.textContent = 'Select at least one search category.';
+    btn.classList.add('inactive'); return;
+  }
+  if (platforms.length === 0) {
+    status.textContent = 'Select at least one platform.';
+    btn.classList.add('inactive'); return;
+  }
+
+  var kws = getActiveKeywords();
+  var pNames = platforms.map(function(p){ return platformLabels[p]; }).join(' · ');
+  var clusterNames = clusters.map(function(c){
+    return document.getElementById('cluster-' + c).querySelector('.cb-name').textContent;
+  }).join(', ');
+
+  status.innerHTML =
+    '<span class="status-highlight">' + clusters.length + ' categor' + (clusters.length > 1 ? 'ies' : 'y') + '</span>' +
+    ' &nbsp;·&nbsp; <span class="status-highlight">' + kws.length + ' keywords</span>' +
+    ' &nbsp;·&nbsp; <span class="status-highlight">' + dayLabel + '</span>' +
+    '<br><span style="color:var(--text-dim)">Searching ' + pNames + '</span>';
+  btn.classList.remove('inactive');
+}
+
+/* ── URL BUILDERS ── */
+function googleTbs(days) {
+  var qdr;
+  if(days===1) qdr='qdr:d'; else if(days===2) qdr='qdr:d2';
+  else if(days===3) qdr='qdr:d3'; else if(days===5) qdr='qdr:d5';
+  else if(days===7) qdr='qdr:w'; else if(days===14) qdr='qdr:d14';
+  else qdr='qdr:m';
+  return qdr + ',sbd:1';
+}
+function linkedinSecs(d){ return d * 86400; }
+function indeedFromage(d){ if(d<=1)return 1; if(d<=3)return 3; if(d<=7)return 7; return 14; }
+
+function buildURL(platform) {
+  var keywords = getActiveKeywords();
+  var loc = document.getElementById('location').value.trim();
+  var tbs = googleTbs(selectedDays);
+
+  if (platform === 'linkedin') {
+    return 'https://www.linkedin.com/jobs/search/?keywords=' + encodeURIComponent(keywords.join(' OR '))
+      + (loc ? '&location=' + encodeURIComponent(loc) : '')
+      + '&f_TPR=r' + linkedinSecs(selectedDays) + '&sortBy=DD';
+  }
+  if (platform === 'indeed') {
+    return 'https://www.indeed.com/jobs?q=' + encodeURIComponent(keywords.join(' OR '))
+      + (loc ? '&l=' + encodeURIComponent(loc) : '')
+      + '&fromage=' + indeedFromage(selectedDays) + '&sort=date';
+  }
+  var terms = keywords.map(function(kw){ return '"' + kw + '"'; }).join(' OR ');
+  var q = 'site:' + siteMap[platform] + ' (' + terms + ')' + (loc ? ' ' + loc : '');
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q) + '&tbs=' + encodeURIComponent(tbs);
+}
+
+/* ── LAUNCH ── */
+function launchSearch() {
+  var btn = document.getElementById('launch-btn');
+  if (btn.classList.contains('inactive')) return;
+  var platforms = getSelectedPlatforms();
+  if (!platforms.length) return;
+
+  var clientName  = document.getElementById('client-name').value.trim();
+  var clientTitle = document.getElementById('client-title').value.trim();
+  var loc         = document.getElementById('location').value.trim();
+  var clusters    = getActiveClusters();
+  var kws         = getActiveKeywords();
+  var dayLabel    = selectedDays === 1 ? '24 hrs' : selectedDays + ' days';
+
+  // single platform — open directly
+  window.open(buildURL(platforms[0]), '_blank');
+
+  setTimeout(function(){
+    var el = document.getElementById('log-empty');
+    if (el) el.style.display = 'none';
+
+    var box  = document.getElementById('log-box');
+    var now  = new Date();
+    var time = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    var pNames = platformLabels[platforms[0]];
+    var clusterNames = clusters.map(function(c){
+      return document.getElementById('cluster-' + c).querySelector('.cb-name').textContent;
+    }).join(', ');
+
+    var entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML =
+      '<div class="log-dot"></div>'
+      + '<div class="log-body">'
+      + (clientName ? '<div class="log-client">' + clientName + (clientTitle ? ' — ' + clientTitle : '') + '</div>' : '')
+      + '<div class="log-platforms">' + pNames + '</div>'
+      + '<div class="log-detail">' + clusterNames + ' &nbsp;·&nbsp; ' + kws.length + ' keywords &nbsp;·&nbsp; ' + (loc || 'All locations') + ' &nbsp;·&nbsp; ' + dayLabel + '</div>'
+      + '</div>'
+      + '<span class="log-time">' + time + '</span>';
+    box.appendChild(entry);
+    box.scrollTop = box.scrollHeight;
+
+    document.getElementById('url-box').value = buildURL(platforms[0]);
+    document.getElementById('copy-confirm').textContent = '';
+  }, 150);
+}
+
+/* ── COPY ── */
+function copyURL() {
+  var box = document.getElementById('url-box');
+  if (!box.value || box.value.charAt(0) === '(') return;
+  navigator.clipboard.writeText(box.value).then(function(){
+    document.getElementById('copy-confirm').textContent = 'Copied';
+    setTimeout(function(){ document.getElementById('copy-confirm').textContent = ''; }, 2500);
+  }).catch(function(){ box.select(); document.execCommand('copy'); });
+}
+// init
+updateLaunchStatus();
+</script>
+</body>
+</html>
